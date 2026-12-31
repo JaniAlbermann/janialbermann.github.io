@@ -1,0 +1,24 @@
+<svg viewBox="0 0 281.63 127.36" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" data-name="Ebene 1" id="Ebene_1">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: #221f20;
+      }
+
+      .cls-3 {
+        clip-path: url(#clippath);
+      }
+    </style>
+    <clipPath id="clippath">
+      <rect height="127.36" width="281.63" class="cls-1"></rect>
+    </clipPath>
+  </defs>
+  <path d="M217.95,31.23l16.05,47.63h-32.27l16.22-47.63ZM201.91,0l-47.11,125.11h31.41l7.42-22.26h48.32l7.59,22.26h32.1L234.35,0h-32.44Z"></path>
+  <g class="cls-3">
+    <path d="M141.85,94.4h-32.1v30.72h32.1v-30.72ZM68.16,77.31c0,20.02-6.9,26.58-19.33,26.58s-18.81-6.56-19.33-26.58H0c.86,29.16,16.39,50.05,48.84,50.05s48.84-18.98,48.84-50.05V0h-29.51v77.31Z" class="cls-2"></path>
+  </g>
+</svg>

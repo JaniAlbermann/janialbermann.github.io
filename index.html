@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jani Albermann</title>
+<meta name="description" content="Portfolio of Jani Albermann: brand construction, interface design, painting and digital sculpture.">
+<link rel="icon" type="image/svg+xml" href="media/ja-logo.svg">
+<link rel="canonical" href="https://janialbermann.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://janialbermann.com/">
+<meta property="og:title" content="Jani Albermann">
+<meta property="og:description" content="Portfolio of Jani Albermann: brand construction, interface design, painting and digital sculpture.">
+<style>
+  /* Every panel snaps to one full screen */
+  html { scroll-snap-type: y mandatory; }
+  body { margin: 0; background: #ffffff; }
+  #ja p { margin: 0; }
+  #ja [hidden] { display: none; }
+@media (max-width: 989px) {
+    /* On mobile the document scrolls; a dynamic (dvh) panel height shifts snap points when the
+       browser toolbar animates -> jank. Fix the panel height to the small viewport (svh) so snap
+       points stay stable and mandatory snapping stays smooth.
+       IMPORTANT: classes are doubled (.ja-screen.ja-screen) to out-rank the base rules further
+       down that set min-height: 100dvh — with equal specificity the later base rules would win
+       (media queries add no specificity) and this fix would silently not apply. */
+    #ja .ja-landing.ja-landing,
+    #ja .ja-screen.ja-screen { min-height: 100svh; }
+    /* Disciplines fills the content width, flush-left with the titles.
+       Extra specificity (.ja-screen) so it beats the base rule below regardless of order. */
+    #ja .ja-screen .ja-disc-wrap {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+
+  #ja {
+    --ja-fg: #111111;
+    --ja-bg: #ffffff;
+    --ja-placeholder: #efefef;
+    --ja-pad: clamp(24px, 5vw, 80px);
+    --ja-top: clamp(48px, 8vh, 96px);
+    --ja-head-size: clamp(23px, 2.8vw, 32px);
+    background: var(--ja-bg);
+    color: var(--ja-fg);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.1px;
+  }
+  #ja * { box-sizing: border-box; }
+  #ja a { color: inherit; text-decoration: none; }
+
+  /* Fixed header — just the J.A logo, aligned to the head columns */
+  #ja .ja-logo {
+    position: fixed;
+    top: var(--ja-top);
+    left: var(--ja-pad);
+    z-index: 100;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: var(--ja-head-size);
+    line-height: 1.18;
+    letter-spacing: .5px;
+    color: var(--ja-fg);
+  }
+
+  /* Fixed "SELECTED WORKS / ARCHIVE" label — sits one line under the logo, shown only while in the archive projects */
+  #ja .ja-works-label {
+    position: fixed;
+    top: calc(var(--ja-top) + var(--ja-head-size) * 1.18);
+    left: var(--ja-pad);
+    z-index: 100;
+    font-size: var(--ja-head-size);
+    line-height: 1.18;
+    letter-spacing: .5px;
+    color: var(--ja-fg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  #ja .ja-works-label .l3 { font-style: italic; }
+  #ja .ja-works-label.is-visible { opacity: 1; }
+  /* Project panels keep their head only as a spacer; the visible label is the fixed one */
+  #ja .ja-project .ja-head { visibility: hidden; }
+
+  /* Each panel = one viewport, snaps into place */
+  #ja .ja-landing,
+  #ja .ja-screen {
+    scroll-snap-align: start;
+  }
+
+  /* Generic section frame */
+  #ja .ja-screen {
+    min-height: 100dvh;
+    width: 100%;
+    padding: var(--ja-top) var(--ja-pad) clamp(48px, 10vh, 110px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Head starts one line below the top so it sits under the fixed J.A logo */
+  #ja .ja-head {
+    line-height: 1.18;
+    margin-top: calc(var(--ja-head-size) * 1.18);
+    margin-bottom: clamp(40px, 9vh, 110px);
+  }
+  #ja .ja-head .l2 { font-size: var(--ja-head-size); letter-spacing: .5px; }
+  #ja .ja-head .l3 { font-style: italic; font-size: var(--ja-head-size); letter-spacing: .5px; }
+
+  /* Landing */
+  #ja .ja-landing {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(48px, 11vw, 170px);
+    padding: 0 var(--ja-pad);
+  }
+  #ja .ja-landing a {
+    font-size: clamp(18px, 2vw, 22px);
+    position: relative;
+    padding-bottom: 2px;
+  }
+  #ja .ja-landing a::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 0;
+    background: currentColor; transition: width .35s ease;
+  }
+  #ja .ja-landing a:hover::after { width: 100%; }
+
+  /* About */
+  #ja .ja-about-body {
+    max-width: 46ch;
+    margin-left: auto;
+    margin-right: clamp(0px, 3vw, 56px);
+    margin-top: auto;
+  }
+  #ja .ja-about-body p { margin: 0 0 1em; }
+  #ja .ja-about-body p:last-child { margin-bottom: 0; }
+
+  /* Disciplines: Commercial (two left columns) | Artistic (right column),
+     then a hairline and the closing line underneath */
+  #ja .ja-disc-wrap {
+    margin-left: auto;
+    width: min(640px, 100%);
+    margin-top: auto;
+    --ja-col-gap: clamp(24px, 5vw, 60px);
+    --ja-row-gap: clamp(40px, 9vh, 90px);
+  }
+  #ja .ja-disc-labels,
+  #ja .ja-disc {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--ja-col-gap);
+  }
+  #ja .ja-disc-labels {
+    margin-bottom: clamp(28px, 6vh, 56px);
+  }
+  #ja .ja-disc-labels .lab { text-align: center; }
+  #ja .ja-disc-labels .lab span {
+    display: block;
+    font-style: italic;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+  #ja .ja-disc-labels .lab-c { grid-column: 1 / 3; }
+  #ja .ja-disc { row-gap: var(--ja-row-gap); }
+  #ja .ja-disc span { display: block; line-height: 1.35; }
+  /* Horizontal curly brace from four bordered quarters: pixel-aligned hairlines,
+     rounded corners, same look in every browser. Peak points up; --down flips it. */
+  #ja .ja-brace { display: flex; height: 13px; }
+  #ja .ja-brace i { display: block; flex: 1 1 0; height: 7px; border: 0 solid currentColor; }
+  #ja .ja-brace .q1 { margin-top: 6px; border-top-width: 1px; border-left-width: 1px; border-top-left-radius: 8px; }
+  #ja .ja-brace .q2 { border-bottom-width: 1px; border-right-width: 1px; border-bottom-right-radius: 8px; }
+  #ja .ja-brace .q3 { margin-left: -1px; border-bottom-width: 1px; border-left-width: 1px; border-bottom-left-radius: 8px; }
+  #ja .ja-brace .q4 { margin-top: 6px; border-top-width: 1px; border-right-width: 1px; border-top-right-radius: 8px; }
+  #ja .ja-brace--down { transform: scaleY(-1); }
+  /* Bottom brace sits exactly halfway between the last row and the closing line */
+  #ja .ja-disc-foot {
+    --ja-foot-gap: clamp(28px, 5vh, 52px);
+    margin-top: var(--ja-foot-gap);
+    text-align: center;
+    line-height: 1.35;
+  }
+  #ja .ja-disc-foot .ja-brace { margin-bottom: var(--ja-foot-gap); }
+  #ja .ja-disc-foot p { margin: 0; }
+
+  /* Projects */
+  #ja .ja-proj {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    gap: clamp(24px, 6vw, 90px);
+    align-items: start;
+    flex: 1 1 auto;
+  }
+  #ja .ja-proj-media { width: min(360px, 100%); }
+  /* Portrait works (2:3) would push the panel past one viewport; cap their height so the
+     image, caption and meta always fit on one snapped screen. */
+  #ja .ja-proj-media img { width: auto; max-width: 100%; height: auto; max-height: max(260px, calc(100svh - 440px)); display: block; }
+  #ja .ja-proj-media video { width: auto; max-width: 100%; height: auto; max-height: max(260px, calc(100svh - 440px)); display: block; }
+  #ja .ja-proj-caption { margin-top: clamp(20px, 4vh, 40px); max-width: 34ch; font-style: italic; }
+  #ja .ja-proj-meta { align-self: end; padding-bottom: clamp(0px, 4vh, 40px); padding-left: clamp(0px, 6vw, 100px); }
+  #ja .ja-proj-meta .title { margin-bottom: 1.4em; }
+  #ja .ja-proj-meta .row { margin: 0; }
+  #ja .ja-proj-meta .wp {
+    display: inline-block; margin-top: 1.4em; border-bottom: 1px solid currentColor; padding-bottom: 1px;
+  }
+
+  /* Scroll hint — thin arrow bottom-left, drifts down a few pixels on a slow loop */
+  #ja .ja-scroll {
+    position: fixed;
+    left: var(--ja-pad);
+    bottom: clamp(20px, 4.5vh, 44px);
+    z-index: 100;
+    width: 24px;
+    height: 40px;
+    margin-left: -8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ja-fg);
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity .4s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #ja .ja-scroll svg {
+    display: block;
+    width: 24px;
+    height: 40px;
+    overflow: visible;
+    animation: ja-scroll-drift 2.6s cubic-bezier(.45, 0, .55, 1) infinite;
+  }
+  #ja .ja-scroll.is-hidden { opacity: 0; pointer-events: none; }
+  @keyframes ja-scroll-drift {
+    0%, 100% { transform: translateY(0); opacity: .45; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ja .ja-scroll svg { animation: none; opacity: .7; }
+  }
+
+  @media (max-width: 749px) {
+    #ja .ja-landing { gap: 10vw; }
+    #ja .ja-about-body { margin-right: 0; max-width: none; }
+    #ja .ja-disc-wrap { width: 100%; --ja-col-gap: 16px; }
+    #ja .ja-proj { grid-template-columns: 1fr; grid-template-rows: auto; gap: 24px; flex: 0 0 auto; }
+    #ja .ja-proj-media { width: min(360px, 100%); }
+    #ja .ja-proj-media img, #ja .ja-proj-media video { max-height: max(240px, calc(100svh - 500px)); }
+    /* Works with a caption need more text room: slightly smaller image, so everything fits one screen */
+    #ja .ja-proj-media:has(+ .ja-proj-caption) img { max-height: max(200px, calc(100svh - 570px)); }
+    #ja .ja-proj-meta { align-self: start; padding-bottom: 0; padding-left: 0; }
+  }
+
+  .ja-legal-links { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); right: clamp(24px, 5vw, 80px); z-index: 100; display: flex; gap: 6px 14px;
+    font: 300 11px/1.45 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .2px; color: #9a9a9a; transition: opacity .35s ease; }
+  .ja-legal-links.is-hidden { opacity: 0; pointer-events: none; }
+  .ja-legal-links a { color: inherit; text-decoration: none; }
+  .ja-legal-links a:hover { color: #111111; }
+</style>
+</head>
+<body>
+<main id="ja">
+  <a class="ja-logo" href="index.html">J.A</a>
+  <div class="ja-works-label" aria-hidden="true">
+    <div class="l2">SELECTED WORKS</div>
+    <div class="l3">ARCHIVE</div>
+  </div>
+
+  <button class="ja-scroll" type="button" aria-label="Scroll down">
+    <svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="2" x2="12" y2="37"></line>
+      <polyline points="6.5,31.5 12,37 17.5,31.5"></polyline>
+    </svg>
+  </button><section class="ja-landing">
+    <a href="#work">Work</a>
+    <a href="contact.html">Contact</a>
+  </section><section class="ja-screen" id="work">
+    <div class="ja-head">
+      <div class="l2">WORK</div>
+      <div class="l3">ABOUT</div>
+    </div>
+    <div class="ja-about-body">
+      <p>I build brands and worlds.</p><p>I earned a degree in Communication Design from Pforzheim School of Design, then a master's degree in Innovation Management at the European School of Management and Technology Berlin. Combining the learnings from both curricula, I came to understand design as the thought that precedes the form. This theoretical foundation was complemented by working with multiple brands in a commercial context. From there, my focus turned to how cultural relevance is ever-changing through innovation and technology.</p>
+    </div>
+  </section><section class="ja-screen">
+    <div class="ja-head">
+      <div class="l2">WORK</div>
+      <div class="l3">DISCIPLINES</div>
+    </div><div class="ja-disc-wrap">
+      <div class="ja-disc-labels">
+        <div class="lab lab-c"><span>Commercial</span><div class="ja-brace"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></div></div>
+        <div class="lab lab-a"><span>Artistic</span><div class="ja-brace"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></div></div>
+      </div>
+      <div class="ja-disc">
+        <span>Brand<br>Building</span>
+        <span>Advertising</span>
+        <span>World<br>Building</span>
+        <span>Graphic<br>Design</span>
+        <span>Interface<br>Design</span>
+        <span>Painting</span>
+        <span>Brand<br>Construction</span>
+        <span>Packaging</span>
+        <span>Digital<br>Sculpture</span>
+      </div>
+      <div class="ja-disc-foot">
+        <div class="ja-brace ja-brace--down"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></div>
+        <p>Ever-changing cultural relevance through innovation</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE. One <section> per work, order here = order on the page. -->
+
+  <!-- Büro XO, Co-Founded -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">CURRENT</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/buero-xo.svg" alt="Büro XO, Co-Founded" width="1080" height="1080" loading="lazy"></div>
+        <div class="ja-proj-caption">Design, strategy and entrepreneurship in one studio. We build consumer brands and bring them online.</div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Büro XO, Co-Founded</p>
+        <p class="row">Discipline: Brand Construction, E-Commerce</p>
+        <p class="row">Topic: Consumer Brands, Europe &amp; Asia</p>
+        <a class="wp" href="https://buero-xo.de/en/" target="_blank" rel="noopener">visit buero-xo.de</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Range Rover x 10/10™, 2027 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><video src="media/range-rover-1010.mp4" poster="media/range-rover-1010.jpg" width="760" height="960" autoplay loop muted playsinline preload="metadata" aria-label="Range Rover x 10/10™, 2027"></video></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Range Rover x 10/10™, 2027</p>
+        <p class="row">Discipline: Experiential Marketing, Packaging</p>
+        <p class="row">Topic: Collaboration</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BVLGARI TRIVMPHALIS, 2026 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/bvlgari-trivmphalis-2026.webp" alt="BVLGARI TRIVMPHALIS, 2026" width="1080" height="1080" loading="lazy"></div>
+        <div class="ja-proj-caption">Finalist LVMH Clash of Titans Challenge 2026</div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">BVLGARI TRIVMPHALIS, 2026</p>
+        <p class="row">Discipline: Consumer Research, Product Design, Advertising</p>
+        <p class="row">Topic: Consumer, Icons, Understanding Brands &amp; Markets, Brand History</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- deblockracy, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/deblockracy-2023.webp" alt="deblockracy, 2023" width="1080" height="1080" loading="lazy"></div>
+        <div class="ja-proj-caption">Nominated for German Design Award 2023</div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">deblockracy, 2023</p>
+        <p class="row">Discipline: Technology Research, Interface Design</p>
+        <p class="row">Topic: Electronic Voting Mechanisms, Technology</p>
+        <a class="wp" href="files/deblockracy_JA.pdf" download>get the whitepaper</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- #FF7105, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/ff7105-2023.webp" alt="#FF7105, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#FF7105, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Painting, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Untitled, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><video src="media/untitled-video-2023.mp4" poster="media/untitled-video-2023.jpg" width="720" height="720" autoplay loop muted playsinline preload="metadata" aria-label="Untitled, Mixed Media, 2023"></video></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Untitled, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Print, Light Installation</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- #56BE89, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/56be89-2023.webp" alt="#56BE89, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#56BE89, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Painting, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- #F1AF1B, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/f1af1b-2023.webp" alt="#F1AF1B, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#F1AF1B, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Painting, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- #221029, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/221029-2023.webp" alt="#221029, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#221029, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- #ED1B24-1, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/ed1b24-1-2023.webp" alt="#ED1B24-1, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#ED1B24-1, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Painting, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Untitled, Print on layered Plexiglass, 2024 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/untitled-plexiglass-2024.webp" alt="Untitled, Print on layered Plexiglass, 2024" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Untitled, Print on layered Plexiglass, 2024</p>
+        <p class="row">Discipline: Digital Sculpture, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Installation for Porsche Museum, 20k resolution screen, 2024 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/porsche-museum-2024.webp" alt="Video Installation for Porsche Museum, 20k resolution screen, 2024" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Video Installation for Porsche Museum, 20k resolution screen, 2024</p>
+        <p class="row">Discipline: Technology Research, Interface Design, Graphic Design</p>
+        <p class="row">Topic: Understanding Brands, Brand History, World Building</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Joop! Christmas Core Visual, 2022 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/joop-christmas-core-visual-2022.webp" alt="Joop! Christmas Core Visual, 2022" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Joop! Christmas Core Visual, 2022</p>
+        <p class="row">Discipline: Creative Direction, Advertising</p>
+        <p class="row">Topic: Commercial Brand Communication</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- T-Shirt for 10/10™ x Bohemians, 2025 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/1010-bohemians-2025.webp" alt="T-Shirt for 10/10™ x Bohemians, 2025" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">T-Shirt for 10/10™ x Bohemians, 2025</p>
+        <p class="row">Discipline: Brand Construction, Graphic Design</p>
+        <p class="row">Topic: Commercial Brand Communication, Collaboration</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- #036860, Mixed Media, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/036860-2023.webp" alt="#036860, Mixed Media, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">#036860, Mixed Media, 2023</p>
+        <p class="row">Discipline: Digital Sculpture, Print</p>
+        <p class="row">Topic: Technology, Social Commentary</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pack Nothin&#x27; Baby, Painting, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/pack-nothin-baby-2023.webp" alt="Pack Nothin&#x27; Baby, Painting, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Pack Nothin&#x27; Baby, Painting, 2023</p>
+        <p class="row">Discipline: Painting, Digital Sculpture, Print</p>
+        <p class="row">Topic: Social Commentary, Popular Culture, Mathematics</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fast Pace Consumer Goods, Painting, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/fast-pace-consumer-goods-2023.webp" alt="Fast Pace Consumer Goods, Painting, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Fast Pace Consumer Goods, Painting, 2023</p>
+        <p class="row">Discipline: Painting, Digital Sculpture, Print</p>
+        <p class="row">Topic: Social Commentary, Popular Culture</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Symbols of Power, Painting, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/symbols-of-power-2023.webp" alt="Symbols of Power, Painting, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Symbols of Power, Painting, 2023</p>
+        <p class="row">Discipline: Painting, Digital Sculpture, Print</p>
+        <p class="row">Topic: Social Commentary, Popular Culture</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Half a Mill, Prints, 2019 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/half-a-mill-2019.webp" alt="Half a Mill, Prints, 2019" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Half a Mill, Prints, 2019</p>
+        <p class="row">Discipline: Brand Construction, Graphic Design</p>
+        <p class="row">Topic: Popular Culture</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- C Moltisanti, Painting, 2023 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/c-moltisanti-2023.webp" alt="C Moltisanti, Painting, 2023" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">C Moltisanti, Painting, 2023</p>
+        <p class="row">Discipline: Painting, Digital Sculpture, Print</p>
+        <p class="row">Topic: Social Commentary, Popular Culture</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Untitled, Painting, 2018 -->
+  <section class="ja-screen ja-project">
+    <div class="ja-head"><div class="l2">SELECTED WORKS</div><div class="l3">ARCHIVE</div></div>
+    <div class="ja-proj">
+      <div>
+        <div class="ja-proj-media"><img src="media/untitled-2018.webp" alt="Untitled, Painting, 2018" width="1080" height="1080" loading="lazy"></div>
+      </div>
+      <div class="ja-proj-meta">
+        <p class="title row">Untitled, Painting, 2018</p>
+        <p class="row">Discipline: Painting</p>
+        <p class="row">Topic: Social Commentary, Mathematics</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<nav class="ja-legal-links" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutzerklärung</a></nav>
+<script>
+  (function () {
+    var root = document.getElementById('ja');
+    if (!root) return;
+    var label = root.querySelector('.ja-works-label');
+    var projects = root.querySelectorAll('.ja-project:not([hidden])');
+    if (label && projects.length) {
+      var visible = new Set();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { visible.add(e.target); label.querySelector('.l3').textContent = e.target.querySelector('.ja-head .l3').textContent; } else { visible.delete(e.target); }
+        });
+        label.classList.toggle('is-visible', visible.size > 0);
+      }, { threshold: 0.5 });
+      projects.forEach(function (p) { io.observe(p); });
+    }
+
+    // Programmatic smooth scrolling fights mandatory snap: the browser can cancel the
+    // animation mid-flight and snap back to the panel it started on (the "jumps down,
+    // then straight back up" bug). Fix: temporarily disable snapping on the active
+    // scroll container, scroll smoothly, re-enable once the scroll has settled.
+    function getScroller() {
+      return { el: document.scrollingElement || document.documentElement, snapEls: [document.documentElement] };
+    }
+    function smoothSnapScroll(target) {
+      var s = getScroller();
+      var isDoc = s.el === document.scrollingElement || s.el === document.documentElement;
+      var top = typeof target === 'number'
+        ? target
+        : isDoc
+          ? target.getBoundingClientRect().top + s.el.scrollTop
+          : target.getBoundingClientRect().top - s.el.getBoundingClientRect().top + s.el.scrollTop;
+      s.snapEls.forEach(function (el) { el.style.scrollSnapType = 'none'; });
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        s.snapEls.forEach(function (el) { el.style.scrollSnapType = ''; });
+      }
+      var last = null;
+      var still = 0;
+      requestAnimationFrame(function watch() {
+        if (done) return;
+        var y = s.el.scrollTop;
+        if (Math.abs(y - top) < 2) return finish();
+        if (last !== null && Math.abs(y - last) < 1) {
+          if (++still > 30) return finish();
+        } else {
+          still = 0;
+        }
+        last = y;
+        requestAnimationFrame(watch);
+      });
+      setTimeout(finish, 3000); // hard fallback so snapping always comes back
+      s.el.scrollTo({ top: top, behavior: 'smooth' });
+    }
+
+    // "Work" link: scroll to the About panel reliably (snap can swallow plain hash jumps)
+    var jump = root.querySelector('.ja-landing a[href^="#"]');
+    if (jump) {
+      jump.addEventListener('click', function (ev) {
+        var target = document.getElementById(this.getAttribute('href').slice(1));
+        if (target) { ev.preventDefault(); smoothSnapScroll(target); }
+      });
+    }
+
+    // Scroll hint: click jumps to the next panel; fades out on the last panel.
+    var hint = root.querySelector('.ja-scroll');
+    if (hint) {
+      var panels = Array.prototype.slice.call(root.querySelectorAll('.ja-landing, .ja-screen:not([hidden])'));
+      hint.addEventListener('click', function () {
+        for (var i = 0; i < panels.length; i++) {
+          if (panels[i].getBoundingClientRect().top > 8) { smoothSnapScroll(panels[i]); return; }
+        }
+      });
+      var ticking = false;
+      function updateHint() {
+        ticking = false;
+        var last = panels[panels.length - 1];
+        var atEnd = last && last.getBoundingClientRect().top < window.innerHeight * 0.5;
+        // On phones the stacked project text can reach the bottom edge, so the hint
+        // only lives on the landing screen there.
+        var pastLanding = window.innerWidth < 750 && panels[0].getBoundingClientRect().bottom < window.innerHeight * 0.5;
+        hint.classList.toggle('is-hidden', !!(atEnd || pastLanding));
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateHint); }
+      }, { capture: true, passive: true });
+      window.addEventListener('resize', updateHint);
+      updateHint();
+    }
+
+    // J.A logo: on the homepage itself, scroll back to the very top instead of reloading
+    root.querySelector('.ja-logo').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      smoothSnapScroll(0);
+    });
+
+    // Legal links only on the landing screen
+    var nav = document.querySelector('.ja-legal-links');
+    function updateNav() { nav.classList.toggle('is-hidden', document.scrollingElement.scrollTop > 40); }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+  })();
+</script>
+</body>
+</html>

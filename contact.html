@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact, Jani Albermann</title>
+<meta name="description" content="Contact Jani Albermann.">
+<link rel="icon" type="image/svg+xml" href="media/ja-logo.svg">
+<style>
+  body { margin: 0; background: #ffffff; }
+
+  #ja {
+    --ja-fg: #111111;
+    --ja-bg: #ffffff;
+    --ja-pad: clamp(24px, 5vw, 80px);
+    --ja-top: clamp(48px, 8vh, 96px);
+    --ja-head-size: clamp(23px, 2.8vw, 32px);
+    background: var(--ja-bg);
+    color: var(--ja-fg);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.45;
+    letter-spacing: 0.1px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  #ja * { box-sizing: border-box; }
+  #ja a { color: inherit; text-decoration: none; }
+
+  /* Fixed J.A logo + CONTACT label */
+  #ja .ja-logo {
+    position: fixed; top: var(--ja-top); left: var(--ja-pad); z-index: 100;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: var(--ja-head-size); line-height: 1.18; letter-spacing: .5px; color: var(--ja-fg);
+  }
+  #ja .ja-contact-label {
+    position: fixed; top: calc(var(--ja-top) + var(--ja-head-size) * 1.18); left: var(--ja-pad); z-index: 100;
+    font-size: var(--ja-head-size); line-height: 1.18; letter-spacing: .5px; color: var(--ja-fg);
+  }
+
+  /* Centered links — same style as the landing on the homepage */
+  #ja .ja-contact-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(36px, 7vw, 110px);
+    padding: 0 var(--ja-pad);
+  }
+  #ja .ja-contact-main a {
+    font-size: clamp(18px, 2vw, 22px);
+    position: relative;
+    padding-bottom: 2px;
+  }
+  #ja .ja-contact-main a::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 0;
+    background: currentColor; transition: width .35s ease;
+  }
+  #ja .ja-contact-main a:hover::after { width: 100%; }
+
+  @media (max-width: 749px) {
+    #ja .ja-contact-main {
+      flex-direction: column;
+      gap: clamp(28px, 6vh, 44px);
+    }
+  }
+
+  .ja-legal-links { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); right: clamp(24px, 5vw, 80px); z-index: 100; display: flex; gap: 6px 14px;
+    font: 300 11px/1.45 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .2px; color: #9a9a9a; transition: opacity .35s ease; }
+  .ja-legal-links.is-hidden { opacity: 0; pointer-events: none; }
+  .ja-legal-links a { color: inherit; text-decoration: none; }
+  .ja-legal-links a:hover { color: #111111; }
+</style>
+</head>
+<body>
+<div id="ja">
+  <a class="ja-logo" href="index.html">J.A</a>
+  <div class="ja-contact-label">CONTACT</div>
+  <main class="ja-contact-main">
+    <a href="https://www.instagram.com/janialbermann" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:art@janialbermann.com">Email</a>
+    <a href="https://www.linkedin.com/in/jani-albermann-159068202/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://substack.com/@janialbermann" target="_blank" rel="noopener">Substack</a>
+  </main>
+</div>
+<nav class="ja-legal-links" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutzerklärung</a></nav>
+</body>
+</html>
